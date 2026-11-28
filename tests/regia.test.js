@@ -17,7 +17,7 @@ ck(nm(0)==="Marco"&&nm(1)==="Marco"&&nm(2)==="Giulia"&&nm(4)==="Luca","assegnazi
 ck(R.regAddOp("S","sara.est","demo-sara")!=="","nome troppo corto rifiutato");
 ck(R.regAddOp("marco","sara.est","demo-sara")!=="","nome già esistente rifiutato (senza distinguere maiuscole)");
 ck(R.regAddOp("Sara","SARA EST","demo-sara")!=="","utente non valido rifiutato");
-ck(R.regAddOp("Sara","marco.nord","demo-sara")!=="","utente già in uso rifiutato");
+ck(R.regAddOp("Sara","operatore","demo-sara")!=="","utente già in uso rifiutato");
 ck(R.regAddOp("Sara","sara.est","abc")!=="","password troppo corta rifiutata");
 ck(R.regAddOp("Sara","Sara.Est","demo-sara")==="","operatore valido aggiunto");
 ck(R.OPS.includes("Sara")&&R.ACCOUNTS.some(a=>a.user==="sara.est"&&a.ruolo==="operatore"&&a.nome==="Sara"),"Sara è tra gli operatori e può accedere");

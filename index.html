@@ -290,7 +290,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
   </div>
   <div class="pg mid" id="v-operatore" hidden>
     <div class="ph" id="ophd"><div><h2 id="opname"></h2><p class="cap" id="opzone" style="margin:2px 0 0"></p></div>
-      <label class="who" id="who">Cambia operatore (prova)<select id="op"></select></label></div>
+      <label class="who" id="who">Operatore<select id="op"></select></label></div>
     <div class="sw" id="sw" role="tablist" aria-label="Sezioni operatore">
       <button type="button" role="tab" id="t-seg" data-sec="seg" aria-selected="true">Da fare <span id="badge" class="cnt"></span></button>
       <button type="button" role="tab" id="t-mac" data-sec="mac" aria-selected="false">Macchine <span id="mcount" class="cnt n"></span></button>
@@ -343,10 +343,11 @@ const Z=[["Zona Nord","Marco"],["Zona Centro","Giulia"],["Zona Sud","Luca"]];
 const OPS=["Marco","Giulia","Luca"],OVR={};
 const ACCOUNTS=[
  {id:"titolare",user:"titolare",pass:"demo-titolare",ruolo:"titolare",nome:"Titolare"},
- {id:"operatore",user:"marco.nord",pass:"demo-nord",ruolo:"operatore",nome:"Marco"},
+ {id:"operatore",user:"operatore",pass:"demo-operatore",ruolo:"operatore",nome:"Operatore",tutti:true},
  {id:"centro",user:"centro",pass:"demo-centro",ruolo:"centro",nome:"Centro assistenza"},
  {id:"regia",user:"regia",pass:"demo-regia",ruolo:"regia",nome:"Sala regia"}];
 const Z0=Z.map(z=>z.slice()),OPS0=OPS.slice(),NACC0=ACCOUNTS.length;
+const plr=(n,u,us)=>n+" "+(n===1?u:us);
 const zoneOp=zn=>(Z.find(q=>q[0]===zn)||[])[1];
 const zonesOf=nm=>Z.filter(q=>q[1]===nm).map(q=>q[0]);
 function applyAssign(){M.forEach(m=>{const o=OVR[m[0]]||zoneOp(m[2]);if(o)m[3]=o;});}
@@ -403,7 +404,7 @@ $("lg").innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join(
 const N0=M.length,URLB="https://tuodominio.it/s/";let view=null,adding=false;
 function fillMac(){const cur=$("mac").value;$("mac").innerHTML=M.map((m,i)=>`<option value="${i}">${esc(m[0])} · ${esc(m[1])}</option>`).join("");$("mac").value=cur&&+cur<M.length?cur:"0";}
 fillMac();
-function fillOps(){const cur=$("op").value;$("op").innerHTML=OPS.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("op").value=OPS.includes(cur)?cur:OPS[0];}
+function fillOps(){const cur=$("op").value;$("op").innerHTML=`<option value="">Tutti gli operatori</option>`+OPS.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("op").value=(cur===""||OPS.includes(cur))?cur:"";}
 fillOps();
 let sec="seg";
 function showSec(v){sec=v;if(v!=="seg"&&opForm!==null){opForm=null;renderOp();}$("sec-seg").hidden=v!=="seg";$("sec-mac").hidden=v!=="mac";$("t-seg").setAttribute&&$("t-seg").setAttribute("aria-selected",v==="seg");$("t-mac").setAttribute&&$("t-mac").setAttribute("aria-selected",v==="mac");}
@@ -474,7 +475,7 @@ function send(){const a=C.a,need=a.refund&&a.refund!==RF[2][0],cm=a.cm||"tel",cp
   if(err){C.err=err;return rc();}
   const mi=+$("mac").value,n=rows.reduce((q,x)=>Math.max(q,x.n),0)+1;
   const r={k:Math.random().toString(36).slice(2,7),cm,n,t:now(),lang:LG,after:!isOpen(),m:mi,p:a.prob,a:a.amt||0,prod:(a.prod||"").trim(),nome:(a.nome||"").trim(),c:(a.c||"").trim(),r:a.refund||RF[2][0],pay:a.pay||"",err:a.err||"",photo:a.photo||"",txt:(a.other||"").trim(),urgent:a.danger===true,s:0,log:[]};
-  rows.push(r);MINE.push(r.n);C.done=r;if(!$("op").disabled)$("op").value=M[mi][3];sel=n;rc();render();if($("cust").scrollIntoView)$("cust").scrollIntoView({behavior:"smooth",block:"start"});}
+  rows.push(r);MINE.push(r.n);C.done=r;if(!$("op").disabled&&$("op").value!=="")$("op").value=M[mi][3];sel=n;rc();render();if($("cust").scrollIntoView)$("cust").scrollIntoView({behavior:"smooth",block:"start"});}
 function resetCust(){C.step=0;C.a={};C.err="";C.done=null;C.solved=0;C.track=0;C.tq=null;}
 $("cust").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k||t.type==="checkbox"||t.type==="file")return;
   if(k==="cn"){const cp=C.a.cp||"39",old=t.value;let d=old.replace(/\D/g,"");d=d.slice(0,maxD(cp,d));const f=fmtNat(cp,d);
@@ -549,10 +550,11 @@ function sendRep(x){const f=RFm[x.n],imp=parseFloat(String(f.imp||"").replace(",
 let flashOp="";
 function renderOp(){const z=$("op").value,zs=zonesOf(z),open=isOpen();
   /* Consegna immediata: ogni segnalazione arriva subito all'operatore della zona, anche fuori orario (con l'etichetta "Notte"). */
-  const mine=rows.filter(x=>M[x.m][3]===z&&x.s<2),show=mine.slice().reverse();
+  const mine=rows.filter(x=>(!z||M[x.m][3]===z)&&x.s<2),show=mine.slice().reverse();
   {const k=show.filter(x=>x.s===0).length;$("badge").textContent=k?String(k):"";if($("badge").setAttribute)$("badge").setAttribute("aria-label",k+" nuove");}
-  {const ext=M.filter(m=>m[3]===z&&!zs.includes(m[2])).length;$("opname").textContent=z;$("opzone").textContent=(zs.length?zs.join(", "):"Nessuna zona")+" · vede le macchine che gli sono assegnate"+(ext?" ("+ext+" fuori zona)":"");}let h="";
-  const fx=opForm!==null&&rows.find(x=>x.n===opForm&&x.s===1&&M[x.m][3]===z);
+  if(!z){$("opname").textContent="Tutti gli operatori";$("opzone").textContent=plr(OPS.length,"operatore","operatori")+" · "+plr(M.length,"distributore","distributori");}
+  else{const ext=M.filter(m=>m[3]===z&&!zs.includes(m[2])).length;$("opname").textContent=z;$("opzone").textContent=(zs.length?zs.join(", "):"Nessuna zona")+" · vede le macchine che gli sono assegnate"+(ext?" ("+ext+" fuori zona)":"");}let h="";
+  const fx=opForm!==null&&rows.find(x=>x.n===opForm&&x.s===1&&(!z||M[x.m][3]===z));
   $("ophd").hidden=$("sw").hidden=!!fx;
   if(fx){$("notif").innerHTML=repForm(fx);return;}
   if(opForm!==null)opForm=null;
@@ -562,7 +564,7 @@ function renderOp(){const z=$("op").value,zs=zonesOf(z),open=isOpen();
   const nn=show.filter(x=>x.after&&!x.urgent).length;
   if(open&&nn)h+=`<p class="cap"><b>Riepilogo della notte:</b> ${nn} arrivate fuori orario</p>`;
   const card=x=>{const m=M[x.m],n=x.s===0;
-    let c=`<div class="nt n${x.s}">${track(x,TKI)}<p class="h"><span class="chp s${x.s}">${n?"Nuova":"In carico"}</span>${x.urgent?'<span class="tg u">Urgente</span>':""}${x.after?'<span class="tg">Notte</span>':""}${lgTag(x)}<span>${esc(x.t)} · n. ${x.n}</span></p><p class="pl">${m[0]} · ${esc(m[1])}</p><p class="ds">${esc(x.p)}${x.a?", "+eur(x.a):""}${x.prod?", "+esc(x.prod):""}</p>`;
+    let c=`<div class="nt n${x.s}">${track(x,TKI)}<p class="h"><span class="chp s${x.s}">${n?"Nuova":"In carico"}</span>${x.urgent?'<span class="tg u">Urgente</span>':""}${x.after?'<span class="tg">Notte</span>':""}${lgTag(x)}<span>${esc(x.t)} · n. ${x.n}</span></p><p class="pl">${m[0]} · ${esc(m[1])}${z?"":" · "+esc(m[3])}</p><p class="ds">${esc(x.p)}${x.a?", "+eur(x.a):""}${x.prod?", "+esc(x.prod):""}</p>`;
     if(n)return c+`<div class="acts"><button type="button" class="pri" data-a="1" data-n="${x.n}">Prendo in carico</button></div></div>`;
     c+=`<details class="sc" open><summary>Dove si trova</summary>${where(m)}</details><details class="sc" open><summary>Cosa ha segnalato il cliente</summary>${said(x)}</details><details class="sc"><summary>Cliente e rimborso chiesto</summary>${custBox(x)}${x.c?`<button type="button" class="sm" data-a="c" data-n="${x.n}">Mostra recapito</button><p class="cc" id="cc${x.n}"></p>`:""}</details>`;
     if(x.rep)c+=`<div class="prev"><p class="sh">Rapporto precedente: serve un altro intervento</p>${repView(x.rep)}</div>`;
@@ -570,7 +572,7 @@ function renderOp(){const z=$("op").value,zs=zonesOf(z),open=isOpen();
     if(!x.rep)c+=`<button type="button" class="rel" data-a="0" data-n="${x.n}">Annulla presa in carico</button>`;
     return c+`</div>`;};
   h+=show.length?show.map(card).join(""):`<p style="color:var(--mut)">Tutto in ordine: nessuna segnalazione da gestire.</p>`;
-  const done=rows.filter(x=>M[x.m][3]===z&&x.s===2&&x.rep).reverse();
+  const done=rows.filter(x=>(!z||M[x.m][3]===z)&&x.s===2&&x.rep).reverse();
   if(done.length)h+=`<details class="sc dn"><summary>Rapporti inviati (${done.length})</summary>`+done.map(x=>`<p class="dl"><b>n. ${x.n} · ${M[x.m][0]}</b> ${esc(x.rep.causa)} · ${esc(RV[x.rep.rimb].toLowerCase())}${x.rf?` <span class="chp ${RFS[x.rf][1]}">${RFS[x.rf][0]}</span>`:""}</p>`).join("")+`</details>`;
   $("notif").innerHTML=h;}
 let rfMot="";
@@ -616,7 +618,6 @@ globalThis.__kpi=kpiTit;
 /* SALA REGIA: inserisce operatori, assegna le zone di competenza e può affidare singoli distributori a qualsiasi operatore,
    anche di un'altra zona (eccezioni in OVR). Tutto in memoria, come il resto del prototipo. */
 let regAdd=false,regMsg="",regErr="",regF={nome:"",user:"",pass:"",sel:[]};
-const plr=(n,u,us)=>n+" "+(n===1?u:us);
 function regChange(fn){const before=M.map(m=>m[3]);fn();applyAssign();let n=0;
   M.forEach((m,i)=>{if(m[3]!==before[i]){n++;rows.filter(x=>x.m===i&&x.s<2).forEach(x=>x.log.push(now()+" Sala regia: assegnata a "+m[3]));}});
   return n;}
@@ -729,7 +730,7 @@ const trunc=(t,n)=>t.length>n?t.slice(0,n-1)+"…":t;
 function sticker(m){const url=URLB+m[0];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="340" viewBox="0 0 260 340" font-family="Arial,Helvetica,sans-serif"><rect x="1" y="1" width="258" height="338" rx="14" fill="#fff" stroke="#111" stroke-width="2"/><text x="130" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Segnala un problema</text><text x="130" y="53" text-anchor="middle" font-size="12" fill="#444">Report a problem · Signaler · Melden</text><g transform="translate(20,66)">${QR.svg(url,220)}</g><text x="130" y="308" text-anchor="middle" font-size="24" font-weight="700" fill="#111">${esc(m[0])}</text><text x="130" y="327" text-anchor="middle" font-size="11" fill="#444">${esc(trunc(m[1],42))}</text></svg>`;}
 function renderReg(){
-  const z=$("op").value,mine=M.map((m,i)=>[m,i]).filter(([m])=>m[3]===z);
+  const z=$("op").value,mine=M.map((m,i)=>[m,i]).filter(([m])=>!z||m[3]===z);
   $("mcount").textContent=mine.length;
   $("reg").innerHTML=mine.length?`<div style="margin-top:14px">`+mine.map(([m,i])=>{const k=rows.filter(x=>x.m===i&&x.s<2).length;return `<div class="rg"><span><b>${esc(m[0])}</b>${k?`<span class="oc">${k} ${k>1?"aperte":"aperta"}</span>`:""}<small>${esc(m[1])}${m[4]?" · matricola "+esc(m[4]):""}</small></span><span class="bt"><button type="button" data-qr="${i}">Mostra QR</button><button type="button" data-t="${i}">Prova scansione</button></span></div>`}).join("")+`</div>`:`<p style="color:var(--mut);margin-top:14px">Nessuna macchina in questa zona. Aggiungi la prima con "Aggiungi macchina".</p>`;}
 function renderAct(){
@@ -778,7 +779,7 @@ $("act").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
     if(er){$("f_err").textContent=er;return;}
     M.push([code,lu+", "+pu,zn,z[1],ser,ge,$("f_tipo").value,v("f_note")]);
     fillMac();$("mac").value=String(M.length-1);adding=false;view=M.length-1;
-    if(!$("op").disabled)$("op").value=z[1];renderOp();renderReg();renderAct();rc();if($("act").scrollIntoView)$("act").scrollIntoView({behavior:"smooth",block:"center"});}});
+    if(!$("op").disabled&&$("op").value!=="")$("op").value=z[1];renderOp();renderReg();renderAct();rc();if($("act").scrollIntoView)$("act").scrollIntoView({behavior:"smooth",block:"center"});}});
 renderReg();
 renderClock();
 /* ACCESSO: simulazione solo frontend, nessun backend. Per un servizio vero basta sostituire Auth
@@ -801,7 +802,8 @@ globalThis.__auth={Auth,canSee,ROLES,ACCOUNTS};
 let SESS=Auth.current(),pend=null,flash="";
 const VIEWS=["cliente","regia","titolare","operatore","centro","accedi"];
 function go(v){location.hash="#"+v;}
-function applyRole(){const op=$("op"),lock=!!(SESS&&SESS.ruolo==="operatore");if(lock)op.value=SESS.nome;op.disabled=lock;$("who").hidden=lock;renderOp();renderReg();}
+/* Un account operatore legato a un solo operatore (creato dalla Regia) è bloccato sulla sua vista. L'account dell'area Operatore (tutti:true) vede tutti gli operatori. */
+function applyRole(){const op=$("op"),lock=!!(SESS&&SESS.ruolo==="operatore"&&!SESS.tutti);if(lock)op.value=SESS.nome;else if(SESS&&SESS.tutti)op.value="";op.disabled=lock;$("who").hidden=lock;renderOp();renderReg();}
 function renderChrome(v){const nav=$("tabs");
   if(SESS&&v!=="accedi"){nav.innerHTML=ROLES[SESS.ruolo].viste.concat(SESS.ruolo==="operatore"?[]:["cliente"]).map(x=>`<a href="#${x}" data-v="${x}">${VL[x]}</a>`).join("");nav.hidden=ROLES[SESS.ruolo].viste.length+(SESS.ruolo==="operatore"?0:1)<2;}
   else{nav.innerHTML="";nav.hidden=true;}

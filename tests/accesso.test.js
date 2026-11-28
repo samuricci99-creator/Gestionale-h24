@@ -14,7 +14,7 @@ let fail=0;const check=(c,l)=>{if(!c){console.log("FAIL",l);fail=1;}};
   const ok=async(u,p)=>{try{return await A.Auth.signIn(u,p);}catch(e){return null;}};
   check(await ok("titolare","sbagliata")===null,"password errata rifiutata");
   check(await ok("sconosciuto","demo-titolare")===null,"utente sconosciuto rifiutato");
-  check(await ok("  MARCO.NORD ","demo-nord")!==null,"utente senza maiuscole e spazi accettato");
+  check(await ok("  OPERATORE ","demo-operatore")!==null,"utente senza maiuscole e spazi accettato");
   const t=await ok("titolare","demo-titolare");check(t&&t.ruolo==="titolare","ruolo titolare riconosciuto");
   const want={titolare:["titolare","operatore","centro","campo"],operatore:["operatore","campo"],centro:["centro"],regia:["regia"]};
   for(const r in want)for(const v of ["regia","titolare","operatore","centro","campo"])check(A.canSee(r,v)===want[r].includes(v),r+" → "+v);
