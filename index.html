@@ -633,7 +633,7 @@ function regSetMachine(i,nome){const m=M[i];if(!m||(nome&&!OPS.includes(nome)))r
   regMsg=n?m[0]+" ora è affidato a "+m[3]+(m[3]!==zoneOp(m[2])?" (fuori zona)":" (come la zona)")+".":"";return n;}
 function resetRegia(){Z.forEach((z,i)=>{z[1]=Z0[i][1];});OPS.length=0;OPS.push(...OPS0);Object.keys(OVR).forEach(k=>delete OVR[k]);ACCOUNTS.length=NACC0;
   applyAssign();regAdd=false;regMsg="";regErr="";regF={nome:"",user:"",pass:""};fillOps();demoList();}
-globalThis.__regia={OPS,Z,M,OVR,ACCOUNTS,regAddOp,regSetZone,regSetMachine,applyAssign,zoneOp,zonesOf};
+globalThis.__regia={OPS,Z,M,OVR,ACCOUNTS,demoList,regAddOp,regSetZone,regSetMachine,applyAssign,zoneOp,zonesOf};
 function renderRegia(){if(!$("regia"))return;
   const opts=(sel,first)=>(first?`<option value="">${esc(first)}</option>`:"")+OPS.map(n=>`<option value="${esc(n)}"${n===sel?" selected":""}>${esc(n)}</option>`).join("");
   let h=regMsg?`<div class="bn ok okm" role="status"><span class="bi">${ic("check")}</span><p>${esc(regMsg)}</p></div>`:"";
@@ -807,7 +807,8 @@ function route(){let h=location.hash.slice(1),v;
   else v="cliente";
   VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v;});
   renderChrome(v);}
-function demoList(){$("demo").innerHTML=ACCOUNTS.map(a=>`<button type="button" class="li" data-demo="${a.id}">${ic(ICR[a.ruolo])}<span>${esc(ROLES[a.ruolo].nome)}<small>${esc(a.user)} · password ${esc(a.pass)}</small></span>${ic("chevron-right","fl")}</button>`).join("");}
+/* Solo le 4 aree principali (i primi NACC0 account). Gli operatori aggiunti dalla Regia entrano scrivendo le loro credenziali. */
+function demoList(){$("demo").innerHTML=ACCOUNTS.slice(0,NACC0).map(a=>`<button type="button" class="li" data-demo="${a.id}">${ic(ICR[a.ruolo])}<span>${esc(ROLES[a.ruolo].nome)}<small>${esc(a.user)} · password ${esc(a.pass)}</small></span>${ic("chevron-right","fl")}</button>`).join("");}
 demoList();
 $("demo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=ACCOUNTS.find(x=>x.id===b.dataset.demo);if(!a)return;$("lu").value=a.user;$("lp").value=a.pass;$("lerr").textContent="";});
 $("lf").addEventListener("submit",e=>{e.preventDefault();const b=$("lgo");b.disabled=true;$("lerr").textContent="";
