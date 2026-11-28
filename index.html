@@ -453,7 +453,7 @@ function send(){const a=C.a,need=a.refund&&a.refund!==RF[2][0],cm=a.cm||"tel",cp
   if(err){C.err=err;return rc();}
   const mi=+$("mac").value,n=rows.reduce((q,x)=>Math.max(q,x.n),0)+1;
   const r={k:Math.random().toString(36).slice(2,7),cm,n,t:now(),lang:LG,after:!isOpen(),m:mi,p:a.prob,a:a.amt||0,prod:(a.prod||"").trim(),nome:(a.nome||"").trim(),c:(a.c||"").trim(),r:a.refund||RF[2][0],pay:a.pay||"",err:a.err||"",photo:a.photo||"",txt:(a.other||"").trim(),urgent:a.danger===true,s:0,log:[]};
-  rows.push(r);MINE.push(r.n);C.done=r;$("op").value=M[mi][2];sel=n;rc();render();if($("cust").scrollIntoView)$("cust").scrollIntoView({behavior:"smooth",block:"start"});}
+  rows.push(r);MINE.push(r.n);C.done=r;if(!$("op").disabled)$("op").value=M[mi][2];sel=n;rc();render();if($("cust").scrollIntoView)$("cust").scrollIntoView({behavior:"smooth",block:"start"});}
 function resetCust(){C.step=0;C.a={};C.err="";C.done=null;C.solved=0;C.track=0;C.tq=null;}
 $("cust").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k||t.type==="checkbox"||t.type==="file")return;
   if(k==="cn"){const cp=C.a.cp||"39",old=t.value;let d=old.replace(/\D/g,"");d=d.slice(0,maxD(cp,d));const f=fmtNat(cp,d);
@@ -693,7 +693,7 @@ $("act").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
     if(er){$("f_err").textContent=er;return;}
     M.push([code,lu+", "+pu,zn,z[1],ser,ge,$("f_tipo").value,v("f_note")]);
     fillMac();$("mac").value=String(M.length-1);adding=false;view=M.length-1;
-    $("op").value=zn;renderOp();renderReg();renderAct();rc();if($("act").scrollIntoView)$("act").scrollIntoView({behavior:"smooth",block:"center"});}});
+    if(!$("op").disabled)$("op").value=zn;renderOp();renderReg();renderAct();rc();if($("act").scrollIntoView)$("act").scrollIntoView({behavior:"smooth",block:"center"});}});
 renderReg();
 renderClock();
 /* ACCESSO: simulazione solo frontend, nessun backend. Per un servizio vero basta sostituire Auth
