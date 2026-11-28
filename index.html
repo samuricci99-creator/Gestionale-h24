@@ -527,9 +527,8 @@ function sendRep(x){const f=RFm[x.n],imp=parseFloat(String(f.imp||"").replace(",
   delete RFm[x.n];opForm=null;flashOp="Rapporto n. "+x.n+" inviato al centro assistenza.";render();}
 let flashOp="";
 function renderOp(){const z=$("op").value,zi=Z.find(q=>q[0]===z),open=isOpen();
-  const vis=x=>x.seen||!x.after||x.urgent||open;
-  const mine=rows.filter(x=>M[x.m][2]===z&&x.s<2),q=mine.filter(x=>!vis(x)),show=mine.filter(vis).reverse();
-  if(open)mine.forEach(x=>{if(x.after)x.seen=1;});
+  /* Consegna immediata: ogni segnalazione arriva subito all'operatore della zona, anche fuori orario (con l'etichetta "Notte"). */
+  const mine=rows.filter(x=>M[x.m][2]===z&&x.s<2),show=mine.slice().reverse();
   {const k=show.filter(x=>x.s===0).length;$("badge").textContent=k?String(k):"";if($("badge").setAttribute)$("badge").setAttribute("aria-label",k+" nuove");}
   $("opname").textContent=zi[1];$("opzone").textContent=zi[0]+" · vede solo le macchine della sua zona";let h="";
   const fx=opForm!==null&&rows.find(x=>x.n===opForm&&x.s===1&&M[x.m][2]===z);
@@ -539,7 +538,6 @@ function renderOp(){const z=$("op").value,zi=Z.find(q=>q[0]===z),open=isOpen();
   if(flashOp){h+=`<div class="bn ok okm" role="status"><span class="bi">${ic("check")}</span><p>${esc(flashOp)}</p></div>`;flashOp="";}
   const ux=undoN!==null&&rows.find(x=>x.n===undoN&&x.s===1&&!x.rep);
   if(ux)h+=`<div class="toast undo" role="status"><span class="bi">${ic("check")}</span><span class="tx">Presa in carico<small>n. ${ux.n} · ${esc(M[ux.m][0])} · ${esc(M[ux.m][1])}</small></span><button type="button" data-a="0" data-n="${ux.n}">Annulla</button></div>`;
-  if(q.length)h+=`<div class="bn"><span class="bi">${ic("clock")}</span><p><b>${q.length} ${q.length>1?"segnalazioni arrivate":"segnalazione arrivata"} dopo la chiusura.</b> ${q.length>1?"Le riceverai":"La riceverai"} ${nextOpen()}, in un unico riepilogo.</p></div>`;
   const nn=show.filter(x=>x.after&&!x.urgent).length;
   if(open&&nn)h+=`<p class="cap"><b>Riepilogo della notte:</b> ${nn} arrivate fuori orario</p>`;
   const card=x=>{const m=M[x.m],n=x.s===0;
@@ -550,7 +548,7 @@ function renderOp(){const z=$("op").value,zi=Z.find(q=>q[0]===z),open=isOpen();
     c+=`<div class="acts"><button type="button" class="pri" data-a="rep" data-n="${x.n}">${x.rep?"Nuovo rapporto di intervento":"Sono sul posto: compila il rapporto"}</button></div>`;
     if(!x.rep)c+=`<button type="button" class="rel" data-a="0" data-n="${x.n}">Annulla presa in carico</button>`;
     return c+`</div>`;};
-  h+=show.length?show.map(card).join(""):(q.length?"":`<p style="color:var(--mut)">Tutto in ordine nella tua zona.</p>`);
+  h+=show.length?show.map(card).join(""):`<p style="color:var(--mut)">Tutto in ordine nella tua zona.</p>`;
   const done=rows.filter(x=>M[x.m][2]===z&&x.s===2&&x.rep).reverse();
   if(done.length)h+=`<details class="sc dn"><summary>Rapporti inviati (${done.length})</summary>`+done.map(x=>`<p class="dl"><b>n. ${x.n} · ${M[x.m][0]}</b> ${esc(x.rep.causa)} · ${esc(RV[x.rep.rimb].toLowerCase())}${x.rf?` <span class="chp ${RFS[x.rf][1]}">${RFS[x.rf][0]}</span>`:""}</p>`).join("")+`</details>`;
   $("notif").innerHTML=h;}
