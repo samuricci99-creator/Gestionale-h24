@@ -174,7 +174,10 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .cx .li .fl,.cx .opt .fl{color:var(--mut);width:18px;height:18px}
 .tl{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.tl:first-of-type{border-top:0}.tlt{width:64px;flex:none;color:var(--mut);font-size:14px}.tx{flex:1;min-width:0}.tx small{display:block;color:var(--mut);font-size:13px}
 #tit .rg{padding-inline:0}
-.tl select{flex:none;width:150px}
+.tl select{flex:none;width:172px}
+.zh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 2px;padding-top:12px;border-top:1px solid var(--line)}.zh:first-of-type{border-top:0}
+.mini{min-height:44px;padding:0 16px;border-radius:999px;font-size:14px}
+.pk{cursor:pointer}.pk input{flex:none;margin:0}
 .th{font-size:16px;font-weight:600;margin:28px 0 2px}.th+.cap{margin:0 0 6px}.rkn{width:28px;flex:none;font-weight:600;color:var(--mut)}
 .mb{display:block;height:6px;background:var(--line);border-radius:3px;margin-top:8px}.mb i{display:block;height:100%;background:var(--acc);border-radius:3px}
 .kb{border:0;text-align:left;width:100%;cursor:pointer;font:inherit;color:inherit;transition:transform 150ms ease,box-shadow 150ms ease}.kb:active{transform:scale(.98)}.kb[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
@@ -612,7 +615,7 @@ function kpiTit(list=rows){
 globalThis.__kpi=kpiTit;
 /* SALA REGIA: inserisce operatori, assegna le zone di competenza e può affidare singoli distributori a qualsiasi operatore,
    anche di un'altra zona (eccezioni in OVR). Tutto in memoria, come il resto del prototipo. */
-let regAdd=false,regMsg="",regErr="",regF={nome:"",user:"",pass:""};
+let regAdd=false,regMsg="",regErr="",regF={nome:"",user:"",pass:"",sel:[]};
 const plr=(n,u,us)=>n+" "+(n===1?u:us);
 function regChange(fn){const before=M.map(m=>m[3]);fn();applyAssign();let n=0;
   M.forEach((m,i)=>{if(m[3]!==before[i]){n++;rows.filter(x=>x.m===i&&x.s<2).forEach(x=>x.log.push(now()+" Sala regia: assegnata a "+m[3]));}});
@@ -625,6 +628,9 @@ function regAddOp(nome,user,pass){nome=String(nome||"").trim();user=String(user|
   if(pass.length<4)return "La password di prova deve avere almeno 4 caratteri.";
   OPS.push(nome);ACCOUNTS.push({id:"op-"+user,user,pass,ruolo:"operatore",nome});
   return "";}
+function regAssign(nome,codes){if(!OPS.includes(nome))return 0;const ok=(codes||[]).filter(c=>M.some(m=>m[0]===c));
+  return regChange(()=>{ok.forEach(c=>{if(zoneOp(M.find(m=>m[0]===c)[2])===nome)delete OVR[c];else OVR[c]=nome;});});}
+function regRead(){if($("r_nome")){regF.nome=$("r_nome").value;regF.user=$("r_user").value;regF.pass=$("r_pass").value;}}
 function regSetZone(i,nome){if(!Z[i]||!OPS.includes(nome))return 0;const zn=Z[i][0];
   const n=regChange(()=>{Z[i][1]=nome;});
   regMsg=n?zn+" ora è di "+nome+": "+plr(n,"distributore passa","distributori passano")+" a lui.":zn+" ora è di "+nome+".";return n;}
@@ -632,8 +638,8 @@ function regSetMachine(i,nome){const m=M[i];if(!m||(nome&&!OPS.includes(nome)))r
   const n=regChange(()=>{if(!nome||nome===zoneOp(m[2]))delete OVR[m[0]];else OVR[m[0]]=nome;});
   regMsg=n?m[0]+" ora è affidato a "+m[3]+(m[3]!==zoneOp(m[2])?" (fuori zona)":" (come la zona)")+".":"";return n;}
 function resetRegia(){Z.forEach((z,i)=>{z[1]=Z0[i][1];});OPS.length=0;OPS.push(...OPS0);Object.keys(OVR).forEach(k=>delete OVR[k]);ACCOUNTS.length=NACC0;
-  applyAssign();regAdd=false;regMsg="";regErr="";regF={nome:"",user:"",pass:""};fillOps();demoList();}
-globalThis.__regia={OPS,Z,M,OVR,ACCOUNTS,demoList,regAddOp,regSetZone,regSetMachine,applyAssign,zoneOp,zonesOf};
+  applyAssign();regAdd=false;regMsg="";regErr="";regF={nome:"",user:"",pass:"",sel:[]};fillOps();demoList();}
+globalThis.__regia={OPS,Z,M,OVR,ACCOUNTS,demoList,regAssign,regAddOp,regSetZone,regSetMachine,applyAssign,zoneOp,zonesOf};
 function renderRegia(){if(!$("regia"))return;
   const opts=(sel,first)=>(first?`<option value="">${esc(first)}</option>`:"")+OPS.map(n=>`<option value="${esc(n)}"${n===sel?" selected":""}>${esc(n)}</option>`).join("");
   let h=regMsg?`<div class="bn ok okm" role="status"><span class="bi">${ic("check")}</span><p>${esc(regMsg)}</p></div>`:"";
@@ -645,6 +651,11 @@ function renderRegia(){if(!$("regia"))return;
 <label class="lab" for="r_nome">Nome</label><input id="r_nome" autocomplete="off" placeholder="Sara" value="${esc(regF.nome)}">
 <label class="lab" for="r_user">Utente per l'accesso</label><input id="r_user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sara.est" value="${esc(regF.user)}">
 <label class="lab" for="r_pass">Password di prova</label><input id="r_pass" autocomplete="off" placeholder="demo-sara" value="${esc(regF.pass)}">
+<p style="font-weight:600;font-size:16px;margin:22px 0 2px">Distributori da assegnare</p>
+<p class="cap">Spunta quelli che gestirà, anche di zone diverse. Puoi saltare questo passaggio e assegnarli dopo.</p>
+${Z.map(z=>{const ms=M.filter(m=>m[2]===z[0]),all=ms.length>0&&ms.every(m=>regF.sel.includes(m[0]));
+  return `<div class="zh"><b>${esc(z[0])}</b><button type="button" class="mini" data-rzall="${esc(z[0])}">${all?"Deseleziona la zona":"Seleziona tutta la zona"}</button></div>`+(ms.length?ms.map(m=>`<label class="tl pk"><input type="checkbox" data-rc="${esc(m[0])}"${regF.sel.includes(m[0])?" checked":""}><span class="tx"><b>${esc(m[0])} · ${esc(m[1])}</b><small>Ora: ${esc(m[3])}</small></span></label>`).join(""):`<p class="cap">Nessun distributore in questa zona.</p>`);}).join("")}
+<p class="cap" id="r_cnt" style="margin-top:10px">${plr(regF.sel.length,"distributore selezionato","distributori selezionati")}</p>
 <div class="err" id="r_err" role="alert">${esc(regErr)}</div>
 <div class="nav"><button type="button" data-ra="cancel">Annulla</button><button type="button" class="pri" data-ra="save">Aggiungi operatore</button></div></div>`
     :`<button type="button" class="pri" data-ra="open" style="margin-top:14px">Aggiungi operatore</button>`;
@@ -655,14 +666,18 @@ function renderRegia(){if(!$("regia"))return;
   $("regia").innerHTML=h;}
 $("regia").addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
   if(d.rz!==undefined){regSetZone(+d.rz,t.value);regMsgRender();}
-  else if(d.rm!==undefined){regSetMachine(+d.rm,t.value);regMsgRender();}});
+  else if(d.rm!==undefined){regSetMachine(+d.rm,t.value);regMsgRender();}
+  else if(d.rc!==undefined){regF.sel=regF.sel.filter(c=>c!==d.rc);if(t.checked)regF.sel.push(d.rc);const c=$("r_cnt");if(c)c.textContent=plr(regF.sel.length,"distributore selezionato","distributori selezionati");}});
 function regMsgRender(){render();}
-$("regia").addEventListener("click",e=>{const b=e.target.closest("[data-ra]");if(!b)return;const a=b.dataset.ra;
+$("regia").addEventListener("click",e=>{const b=e.target.closest("[data-ra],[data-rzall]");if(!b)return;const a=b.dataset.ra;
   if(a==="open"){regAdd=true;regErr="";regMsg="";renderRegia();}
-  else if(a==="cancel"){regAdd=false;regErr="";regF={nome:"",user:"",pass:""};renderRegia();}
-  else if(a==="save"){regF={nome:$("r_nome").value,user:$("r_user").value,pass:$("r_pass").value};const er=regAddOp(regF.nome,regF.user,regF.pass);
+  else if(b.dataset.rzall!==undefined){regRead();const cs=M.filter(m=>m[2]===b.dataset.rzall).map(m=>m[0]),all=cs.length&&cs.every(c=>regF.sel.includes(c));
+    regF.sel=all?regF.sel.filter(c=>!cs.includes(c)):regF.sel.concat(cs.filter(c=>!regF.sel.includes(c)));renderRegia();}
+  else if(a==="cancel"){regAdd=false;regErr="";regF={nome:"",user:"",pass:"",sel:[]};renderRegia();}
+  else if(a==="save"){regRead();const er=regAddOp(regF.nome,regF.user,regF.pass);
     if(er){regErr=er;renderRegia();return;}
-    regMsg=regF.nome.trim()+" aggiunto. Ora assegnagli una zona o dei distributori.";regAdd=false;regErr="";regF={nome:"",user:"",pass:""};fillOps();demoList();render();}});
+    const nm=regF.nome.trim(),n=regAssign(nm,regF.sel);
+    regMsg=n?nm+" aggiunto con "+plr(n,"distributore assegnato","distributori assegnati")+".":nm+" aggiunto. Ora assegnagli una zona o dei distributori.";regAdd=false;regErr="";regF={nome:"",user:"",pass:"",sel:[]};fillOps();demoList();render();}});
 let titF=null;
 const TITF={tot:["Tutte le chiamate",()=>true],ok:["Chiamate riuscite",x=>x.s===2],wait:["Chiamate in attesa",x=>x.s===0]};
 function renderTit(){if(!$("tit"))return;const k=kpiTit();
