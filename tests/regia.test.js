@@ -35,10 +35,10 @@ R.regSetMachine(2,"");ck(nm(2)==="Luca"&&R.OVR["D-003"]===undefined,"«Come la z
 R.regSetMachine(4,"Luca");ck(R.OVR["D-005"]===undefined,"stessa persona della zona: nessuna eccezione");
 // 7) Operatore sconosciuto ignorato.
 ck(R.regSetMachine(0,"Fantasma")===0&&nm(0)==="Sara","operatore inesistente ignorato");
-// 8) La pagina di accesso mostra solo le 4 aree principali, non gli operatori aggiunti.
+// 8) La pagina di accesso mostra solo le aree principali, non gli operatori aggiunti.
 R.demoList();
 const demo=el("demo").innerHTML,nd=(demo.match(/data-demo=/g)||[]).length;
-ck(nd===4&&/Sala regia/.test(demo)&&/Titolare/.test(demo)&&/Centro assistenza/.test(demo)&&/Operatore/.test(demo),"accesso: solo le 4 aree principali");
+ck(nd===5&&/Sala regia/.test(demo)&&/Titolare/.test(demo)&&/Centro assistenza/.test(demo)&&/Operatore/.test(demo)&&/Amministratore/.test(demo),"accesso: solo le aree principali (4 + Amministratore)");
 ck(!/sara\.est|Sara/.test(demo),"accesso: nessun operatore aggiunto nell'elenco");
 // ...ma l'operatore aggiunto può comunque entrare con le sue credenziali.
 (async()=>{const a=await globalThis.__auth.Auth.signIn("sara.est","demo-sara");ck(a&&a.ruolo==="operatore"&&a.nome==="Sara","Sara entra con le sue credenziali");console.log("REGIA OK");})();

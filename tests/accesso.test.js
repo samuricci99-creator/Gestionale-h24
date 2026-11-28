@@ -16,7 +16,7 @@ let fail=0;const check=(c,l)=>{if(!c){console.log("FAIL",l);fail=1;}};
   check(await ok("sconosciuto","demo-titolare")===null,"utente sconosciuto rifiutato");
   check(await ok("  OPERATORE ","demo-operatore")!==null,"utente senza maiuscole e spazi accettato");
   const t=await ok("titolare","demo-titolare");check(t&&t.ruolo==="titolare","ruolo titolare riconosciuto");
-  const want={titolare:["titolare","operatore","centro","campo"],operatore:["operatore","campo"],centro:["centro"],regia:["regia"]};
+  const want={titolare:["titolare","operatore","centro","campo"],operatore:["operatore","campo"],centro:["centro"],regia:["regia"],admin:["regia","titolare","operatore","centro","campo"]};
   for(const r in want)for(const v of ["regia","titolare","operatore","centro","campo"])check(A.canSee(r,v)===want[r].includes(v),r+" → "+v);
   check(!A.canSee("inventato","centro"),"ruolo sconosciuto senza accesso");
   check(A.ACCOUNTS.every(a=>A.ROLES[a.ruolo]),"ogni account ha un ruolo definito");
