@@ -1,7 +1,7 @@
 const fs=require('fs');
 const els={};
 function el(id){return els[id]||(els[id]={id,innerHTML:"",value:"",textContent:"",style:{},handlers:{},addEventListener(t,f){(this.handlers[t]=this.handlers[t]||[]).push(f)}});}
-el("mac").value="0";el("op").value="Zona Nord";el("zf").value="";el("sf").value="";el("ff").value="";
+el("mac").value="0";el("op").value="Marco";el("zf").value="";el("sf").value="";el("ff").value="";
 global.document={getElementById:el,querySelector:()=>el(".sim")};
 global.navigator={language:'it-IT'};global.T=eval(fs.readFileSync(''+__dirname+'/../i18n.js','utf8')+';T');el('lg').value='it';global.documentElement={};global.document.documentElement={};const js=fs.readFileSync(''+__dirname+'/.check.js','utf8');
 global.setInterval=f=>{global.__tick=f;return 0};eval(js);el('lg').value='it';(el('lg').handlers.change||[]).forEach(f=>f({}));
@@ -21,8 +21,8 @@ const send=(mac)=>{
   click("cust",{act:"send"});};
 const ck=(c,l)=>{if(!c){console.log("FAIL",l);process.exit(1)}};
 globalThis.__clock(1,660,0);
-el("op").value="Zona Nord";el("op").disabled=true;
+el("op").value="Marco";el("op").disabled=true;
 send("2"); // D-003, Zona Centro
-ck(el("op").value==="Zona Nord","operatore bloccato: resta su Zona Nord");
+ck(el("op").value==="Marco","operatore bloccato: resta su Marco");
 el("op").disabled=false;
 console.log("ZONA OK");

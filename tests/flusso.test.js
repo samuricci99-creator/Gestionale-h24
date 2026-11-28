@@ -1,7 +1,7 @@
 const fs=require('fs');
 const els={};
 function el(id){return els[id]||(els[id]={id,innerHTML:"",value:"",textContent:"",style:{},handlers:{},addEventListener(t,f){(this.handlers[t]=this.handlers[t]||[]).push(f)}});}
-el("mac").value="0";el("op").value="Zona Nord";el("zf").value="";el("sf").value="";el("ff").value="";
+el("mac").value="0";el("op").value="Marco";el("zf").value="";el("sf").value="";el("ff").value="";
 global.document={getElementById:el,querySelector:()=>el(".sim")};
 global.navigator={language:'it-IT'};global.T=eval(fs.readFileSync(''+__dirname+'/../i18n.js','utf8')+';T');el('lg').value='it';global.documentElement={};global.document.documentElement={};const js=fs.readFileSync(''+__dirname+'/.check.js','utf8');
 global.setInterval=f=>{global.__tick=f;return 0};eval(js);el('lg').value='it';(el('lg').handlers.change||[]).forEach(f=>f({}));
@@ -82,7 +82,7 @@ click("cust",{act:"othergo"});click("cust",{act:"next"});
 (el("cust").handlers.input||[]).forEach(f=>f({target:{dataset:{k:"cn"},value:"333 123 4567",type:"text",selectionStart:12}}));
 (el("cust").handlers.change||[]).forEach(f=>f({target:{dataset:{k:"priv"},checked:true,type:"checkbox"}}));
 click("cust",{act:"send"});need("registered","sent from new machine");
-if(el("op").value!=="Zona Sud"){console.log("FAIL zone routing",el("op").value);process.exit(1)}
+if(el("op").value!=="Luca"){console.log("FAIL zone routing",el("op").value);process.exit(1)}
 console.log("zone routing ok");
 click("reset",{});
 console.log("ALL OK");
