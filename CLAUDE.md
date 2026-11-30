@@ -12,6 +12,11 @@ Prototipo funzionante in una sola pagina (`index.html`) + due script:
 
 Test: `./tests/run.sh` (solo Node, nessuna dipendenza). Il simulatore dell'orario è stato tolto dall'interfaccia; i test usano `globalThis.__clock(giorno, minuti, secondi)`.
 
+## Demo per i clienti
+- Senza indirizzo (o con `#demo`) la pagina apre la presentazione: titolo, tre vantaggi e "La demo, passo per passo".
+- "Inizia la demo guidata" entra come Amministratore senza password e mostra in basso una barra guida in 6 passi (cliente segnala, operatore interviene, centro rimborsa, cliente segue lo stato, titolare, sala regia) con Avanti/Indietro, "Ricomincia con i dati di esempio" ed "Esci dalla demo" (esce e torna alla presentazione). Passi in `DSTEPS` (`index.html`).
+- La schermata del cliente resta raggiungibile con `#cliente` (è quella che apre il QR).
+
 ## Regole di prodotto già decise
 - Gestore = titolare dei dati; Samuele = fornitore. Dati raccolti: solo contatto per il rimborso, niente IBAN.
 - Assistenza aperta (fuso Europe/Rome, orario reale, controllo ogni secondo): lun-ven 8:59:59-12:00:59 e 13:59:59-18:00:59; sabato 8:59:59-14:00:59; domenica chiusa tutto il giorno. La pausa a metà giornata conta come chiusura. Nei testi: apre "alle 9:00" / "alle 14:00", chiude "alle 12:00" / "18:00" / sabato "14:00". Festivi NON gestiti. Fasce definite in `SLOTS` (`index.html`); gli orari nei testi sono parametri `{t}` in `i18n.js`.
